@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Airport Management System</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: #f4f6f9;
+    }
+    .navbar {
+      background: #0d6efd;
+    }
+    .navbar-brand {
+      font-weight: bold;
+      color: white !important;
+    }
+    .card {
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .section-title {
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="#">Airport Management System</a>
+  </div>
+</nav>
+
+<div class="container mt-5">
+
+  <!-- PASSENGER SECTION -->
+  <div class="card p-4 mb-4">
+    <h4 class="section-title">Add Passenger</h4>
+    <div class="row">
+      <div class="col-md-3">
+        <input id="pName" class="form-control" placeholder="Name">
+      </div>
+      <div class="col-md-2">
+        <input id="pAge" type="number" class="form-control" placeholder="Age">
+      </div>
+      <div class="col-md-3">
+        <input id="pGender" class="form-control" placeholder="Gender">
+      </div>
+      <div class="col-md-2">
+        <button onclick="addPassenger()" class="btn btn-primary w-100">Add</button>
+      </div>
+      <div class="col-md-2">
+        <button onclick="loadPassengers()" class="btn btn-outline-primary w-100">View</button>
+      </div>
+    </div>
+    <ul id="passengerList" class="list-group mt-3"></ul>
+  </div>
+
+  <!-- FLIGHT SECTION -->
+  <div class="card p-4 mb-4">
+    <h4 class="section-title">Add Flight</h4>
+    <div class="row">
+      <div class="col-md-3">
+        <input id="fSource" class="form-control" placeholder="Source">
+      </div>
+      <div class="col-md-3">
+        <input id="fDestination" class="form-control" placeholder="Destination">
+      </div>
+      <div class="col-md-3">
+        <input id="fDeparture" type="datetime-local" class="form-control">
+      </div>
+      <div class="col-md-3">
+        <input id="fArrival" type="datetime-local" class="form-control">
+      </div>
+    </div>
+    <div class="row mt-3">
+      <div class="col-md-6">
+        <button onclick="addFlight()" class="btn btn-success w-100">Add Flight</button>
+      </div>
+      <div class="col-md-6">
+        <button onclick="loadFlights()" class="btn btn-outline-success w-100">View Flights</button>
+      </div>
+    </div>
+    <ul id="flightList" class="list-group mt-3"></ul>
+  </div>
+
+  <!-- BOOKING SECTION -->
+  <div class="card p-4 mb-4">
+    <h4 class="section-title">Create Booking</h4>
+    <div class="row">
+      <div class="col-md-5">
+        <input id="bPassenger" class="form-control" placeholder="Passenger ID">
+      </div>
+      <div class="col-md-5">
+        <input id="bFlight" class="form-control" placeholder="Flight ID">
+      </div>
+      <div class="col-md-2">
+        <button onclick="createBooking()" class="btn btn-danger w-100">Book</button>
+      </div>
+    </div>
+    <button onclick="loadBookings()" class="btn btn-outline-danger mt-3 w-100">View Bookings</button>
+    <ul id="bookingList" class="list-group mt-3"></ul>
+  </div>
+
+</div>
+
+<script>
+const API = "http://localhost:5000";
+
+// Passenger
+function addPassenger() {
+  fetch(API + "/passengers", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: pName.value,
+      age: pAge.value,
+      gender: pGender.value
+    })
+  }).then(() => {
+    alert("Passenger Added");
+    loadPassengers();
+  });
+}
+
+function loadPassengers() {
+  fetch(API + "/passengers")
+    .then(res => res.json())
+    .then(data => {
+      passengerList.innerHTML = "";
+      data.forEach(p => {
+        passengerList.innerHTML += `
+          <li class="list-group-item">
+            ${p.name} | Age: ${p.age} | ID: ${p._id}
+          </li>`;
+      });
+    });
+}
+
+// Flight
+function addFlight() {
+  fetch(API + "/flights", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      source: fSource.value,
+      destination: fDestination.value,
+      departureTime: fDeparture.value,
+      arrivalTime: fArrival.value
+    })
+  }).then(() => {
+    alert("Flight Added");
+    loadFlights();
+  });
+}
+
+function loadFlights() {
+  fetch(API + "/flights")
+    .then(res => res.json())
+    .then(data => {
+      flightList.innerHTML = "";
+      data.forEach(f => {
+        flightList.innerHTML += `
+          <li class="list-group-item">
+            ${f.source} → ${f.destination} | ID: ${f._id}
+          </li>`;
+      });
+    });
+}
+
+// Booking
+function createBooking() {
+  fetch(API + "/bookings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      passenger: bPassenger.value,
+      flight: bFlight.value
+    })
+  }).then(() => {
+    alert("Booking Created");
+    loadBookings();
+  });
+}
+
+function loadBookings() {
+  fetch(API + "/bookings")
+    .then(res => res.json())
+    .then(data => {
+      bookingList.innerHTML = "";
+      data.forEach(b => {
+        bookingList.innerHTML += `
+          <li class="list-group-item">
+            ${b.passenger.name} → ${b.flight.source} to ${b.flight.destination}
+          </li>`;
+      });
+    });
+}
+</script>
+
+</body>
+</html>
